@@ -31,6 +31,7 @@ app.on('web-contents-created', (_e, wc) => {
       { label: 'Zoom +', click: () => zoom(0.1) },
       { label: 'Zoom -', click: () => zoom(-0.1) },
       { label: 'Zoom normal', click: () => wc.setZoomFactor(1) },
+      { label: 'Ouvrir dans Firefox', click: () => require('./firefox')(wc.getURL()) },
       { type: 'separator' },
       { label: 'Extensions', submenu: require('./extensions').menu(wc) },
       { label: endormi ? 'Réveiller' : 'Mettre en veille', click: () => {

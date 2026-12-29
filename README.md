@@ -2,7 +2,7 @@
 
 **Plusieurs comptes, une seule fenêtre.**
 
-[Télécharger pour Windows](https://github.com/fandresenamisaina/multinav/releases/latest/download/multi-navigateur-Setup-1.0.0.exe)
+[Télécharger pour Windows](https://github.com/fandresenamisaina/multinav/releases/latest/download/multi-navigateur-Setup.exe)
 
 ## Présentation
 

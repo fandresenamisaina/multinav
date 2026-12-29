@@ -32,7 +32,7 @@
       "928265051_*.jpg"
     ],
     "nsis": {
-      "artifactName": "multi-navigateur-Setup-${version}.${ext}"
+      "artifactName": "multi-navigateur-Setup.${ext}"
     }
   },
   "dependencies": {
