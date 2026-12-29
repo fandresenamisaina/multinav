@@ -1,6 +1,6 @@
 {
   "name": "multi-navigateur",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Navigateur multi-comptes",
   "author": "Moi",
   "main": "main.js",
@@ -28,7 +28,8 @@
       "icon.png",
       "photo.jpg",
       "package.json",
-      "!installer.js"
+      "!installer.js",
+      "928265051_*.jpg"
     ],
     "nsis": {
       "artifactName": "multi-navigateur-Setup-${version}.${ext}"
