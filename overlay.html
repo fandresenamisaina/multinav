@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin:0; height:100vh; overflow:hidden; display:grid; place-content:center; justify-items:center; color:white; text-align:center; font:15px "Segoe UI", system-ui, sans-serif; cursor:pointer; user-select:none; }
+  body.intro { background:radial-gradient(circle, #241a55, #0b0a14 70%); animation:sortie .5s 3.2s ease forwards; }
+  .grille { display:grid; grid-template-columns:repeat(3,54px); gap:10px; }
+  .grille i { height:54px; border-radius:14px; border:1px solid #ffffff40; background:linear-gradient(135deg,#7c5cff,#00d4ff); animation:case .6s ease both; }
+  h1 { margin:28px 0 6px; font-size:34px; animation:monte .6s 1s ease both; }
+  p { margin:0; color:#b9b5dd; animation:monte .6s 1.3s ease both; }
+  .message { padding:20px 34px; border-radius:20px; background:#1c1640e6; border:1px solid #00d4ff88; font-size:22px; }
+  canvas { position:fixed; inset:0; }
+  @keyframes case { from { opacity:0; transform:scale(.2) rotate(-25deg); } }
+  @keyframes monte { from { opacity:0; transform:translateY(14px); } }
+  @keyframes sortie { to { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; } }
+</style>
+</head>
+<body>
+<script>
+const mode = new URLSearchParams(location.search).get('mode');
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.body.onclick = () => nav.finEffet();
+
+if (mode === 'intro') {
+  document.body.className = 'intro';
+  document.body.innerHTML = '<div class="grille"></div><h1>Bienvenue sur Multi Navigateur</h1><p>Tous vos comptes, une seule fenêtre. Cliquez pour commencer.</p>';
+  for (let i = 0; i < 9; i++) {
+    const c = document.createElement('i');
+    c.style.animationDelay = i * 90 + 'ms';
+    document.querySelector('.grille').appendChild(c);
+  }
+} else if (calme) {
+  document.body.innerHTML = '<div class="message">🎉 Surprise ! Bravo à vous.</div>';
+} else {
+  const toile = document.createElement('canvas');
+  document.body.appendChild(toile);
+  toile.width = innerWidth;
+  toile.height = innerHeight;
+  const ctx = toile.getContext('2d');
+  const teintes = ['#7c5cff', '#00d4ff', '#ffffff', '#ff6bcb', '#ffd166'];
+  const bouts = Array.from({ length: 220 }, (_, i) => ({
+    x: innerWidth / 2, y: innerHeight * 0.65,
+    vx: (Math.random() - 0.5) * 18, vy: -Math.random() * 17 - 4,
+    a: Math.random() * 6, c: teintes[i % teintes.length]
+  }));
+  (function dessiner() {
+    ctx.clearRect(0, 0, toile.width, toile.height);
+    for (const b of bouts) {
+      b.x += b.vx; b.y += b.vy; b.vy += 0.35; b.vx *= 0.99; b.a += 0.15;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.a);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(-5, -3, 10, 6);
+      ctx.restore();
+    }
+    requestAnimationFrame(dessiner);
+  })();
+}
+</script>
+<script src="pages.js"></script></body>
+</html>

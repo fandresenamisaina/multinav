@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Multi Navigateur</title>
+<style>
+  :root { --a:#7c5cff; --b:#00d4ff; --fond:#0b0a14; --texte:#eceaff; --doux:#a9a5cc; --verre:#ffffff12; --bord:#ffffff22; }
+  body[data-theme="ocean"] { --a:#0ea5a4; --b:#38bdf8; --fond:#04131c; }
+  body[data-theme="soleil"] { --a:#f43f5e; --b:#fb923c; --fond:#170a12; }
+  body[data-theme="clair"] { --a:#6d4aff; --b:#0891b2; --fond:#f2f1fb; --texte:#1c1a33; --doux:#57547a; --verre:#ffffffb8; --bord:#1c1a3322; }
+  * { box-sizing:border-box; }
+  body { margin:0; height:100vh; overflow:hidden; background:var(--fond); color:var(--texte); font:14px "Segoe UI", system-ui, sans-serif; user-select:none; transition:background .5s, color .5s; }
+  #ciel { position:fixed; inset:0; }
+  button { border:0; cursor:pointer; font:inherit; color:inherit; background:transparent; }
+  button:focus-visible { outline:2px solid var(--b); }
+
+  nav.dock { position:fixed; z-index:3; top:8px; bottom:8px; left:8px; width:68px; display:flex; flex-direction:column; align-items:center; gap:5px; padding:8px 0; border-radius:22px; background:var(--verre); border:1px solid var(--bord); }
+  .dock button { position:relative; flex:0 1 44px; width:44px; min-height:30px; border-radius:14px; font-size:18px; font-weight:700; background:var(--verre); transition:transform .2s, border-radius .2s, box-shadow .2s; }
+  .dock button:hover { transform:scale(1.14); border-radius:50%; box-shadow:0 0 16px var(--a); }
+  .dock button.actif { background:linear-gradient(135deg,var(--a),var(--b)); color:white; }
+  .dock .marque { width:44px; height:44px; margin-bottom:4px; flex:none; transition:transform .5s; }
+  .dock .marque:hover { transform:rotate(90deg) scale(1.1); }
+  .dock hr { width:30px; margin:2px 0; border:0; border-top:1px solid var(--bord); }
+  .dock img { width:24px; height:24px; vertical-align:middle; }
+  .pousse { margin-top:auto; }
+  #choix { position:fixed; z-index:4; left:86px; top:8px; display:none; grid-template-columns:repeat(3,48px); gap:8px; padding:12px; border-radius:18px; background:var(--fond); border:1px solid var(--a); box-shadow:0 12px 40px #0008; }
+  #choix.ouvert { display:grid; animation:pop .25s ease both; }
+  #choix button { height:48px; border-radius:13px; background:var(--verre); font-weight:700; }
+  #choix button:hover, #choix button.actif { background:linear-gradient(135deg,var(--a),var(--b)); color:white; }
+
+  .carte { position:absolute; z-index:1; border-radius:18px; border:1px solid var(--bord); background:var(--verre); transition:box-shadow .25s, border-color .25s; }
+  .carte.entree { animation:pop .4s ease both; }
+  .carte.choisi { border-color:var(--a); }
+  .carte.survol { border-color:var(--b); box-shadow:0 0 0 1px var(--b), 0 0 20px var(--b), 0 0 40px var(--a); }
+  form { height:39px; margin:0; display:flex; align-items:center; gap:2px; padding:0 8px; }
+  form b { display:grid; place-items:center; min-width:24px; height:24px; border-radius:9px; background:linear-gradient(135deg,var(--a),var(--b)); color:white; }
+  .nom { max-width:80px; overflow:hidden; white-space:nowrap; margin:0 3px; font-weight:600; cursor:text; outline:none; }
+  form button { width:26px; height:28px; border-radius:9px; }
+  form button:hover { background:var(--verre); transform:scale(1.15); }
+  input { flex:1; min-width:0; height:28px; margin-left:3px; padding:0 13px; border:1px solid var(--bord); border-radius:14px; background:var(--fond); color:var(--texte); font:inherit; outline:none; }
+  input:focus { border-color:var(--b); box-shadow:0 0 0 3px color-mix(in srgb, var(--b) 30%, transparent); }
+  .carte::after { content:""; position:absolute; top:37px; left:0; height:2px; width:0; background:linear-gradient(90deg,var(--a),var(--b)); }
+  .carte.charge::after { animation:charge 1.2s ease-in-out infinite; }
+
+  .panneau { position:fixed; z-index:2; top:0; bottom:0; left:84px; right:0; overflow-y:auto; padding:28px max(24px, calc((100% - 1000px) / 2)) 60px; background:color-mix(in srgb, var(--fond) 82%, transparent); display:none; }
+  body.page main { visibility:hidden; }
+  .lien > span:last-child { min-width:0; overflow-wrap:anywhere; }
+  .panneau.ouvert { display:block; animation:glisse .4s ease both; }
+  .fermer { position:fixed; top:16px; right:26px; width:40px; height:40px; border-radius:50%; background:var(--verre); border:1px solid var(--bord); transition:transform .3s; }
+  .fermer:hover { transform:rotate(90deg); }
+  .titre { margin:0; font-size:clamp(30px,4vw,48px); line-height:1.15; background:linear-gradient(90deg,var(--a),var(--b),var(--a)); background-size:200%; -webkit-background-clip:text; color:transparent; animation:brille 5s linear infinite; }
+  .frappe { min-height:26px; font-size:18px; color:var(--doux); }
+  .frappe::after { content:"▌"; color:var(--b); animation:clignote 1s step-end infinite; }
+  .bloc { padding:18px 22px; border-radius:20px; background:var(--verre); border:1px solid var(--bord); line-height:1.65; animation:monte .5s ease both; transition:transform .2s, border-color .2s; }
+  .bloc:hover { border-color:var(--b); }
+  .bloc h3 { margin:0 0 6px; }
+  .bloc p { margin:6px 0; color:var(--doux); }
+  .deux { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; margin-top:14px; }
+  .profil { display:flex; flex-wrap:wrap; gap:26px; align-items:center; margin-top:18px; }
+  .photo { width:250px; border-radius:26px; border:2px solid var(--a); box-shadow:0 0 40px color-mix(in srgb, var(--a) 60%, transparent); transition:transform .2s; }
+  .profil > div { flex:1; min-width:280px; }
+  .lien { display:flex; align-items:center; gap:14px; width:100%; text-align:left; }
+  .lien:hover { transform:translateY(-5px); }
+  .icone { display:grid; place-items:center; flex:none; width:46px; height:46px; border-radius:14px; background:white; color:#1c1a33; font-size:22px; font-weight:700; }
+  .icone img { width:30px; height:30px; }
+  .lien small { display:block; color:var(--doux); }
+  .onglets { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 4px; }
+  .onglets button { padding:10px 18px; border-radius:22px; background:var(--verre); border:1px solid var(--bord); transition:transform .2s; }
+  .onglets button:hover { transform:translateY(-2px); }
+  .onglets button.actif { background:linear-gradient(135deg,var(--a),var(--b)); color:white; font-weight:600; }
+  .chiffres { display:flex; flex-wrap:wrap; gap:14px; margin-top:18px; }
+  .chiffres div { flex:1; min-width:150px; text-align:center; }
+  .chiffres b { display:block; font-size:40px; color:var(--b); }
+  details summary { cursor:pointer; font-weight:600; }
+  details[open] p { animation:monte .3s ease both; }
+  #avis { position:fixed; z-index:9; left:50%; bottom:24px; transform:translate(-50%,80px); opacity:0; padding:12px 22px; border-radius:24px; background:linear-gradient(135deg,var(--a),var(--b)); color:white; transition:.35s; pointer-events:none; }
+  #avis.ouvert { transform:translate(-50%,0); opacity:1; }
+
+  @keyframes pop { from { opacity:0; transform:scale(.92); } }
+  @keyframes monte { from { opacity:0; transform:translateY(18px); } }
+  @keyframes glisse { from { opacity:0; transform:translateX(60px); } }
+  @keyframes brille { to { background-position:200% 0; } }
+  @keyframes clignote { 50% { opacity:0; } }
+  @keyframes charge { 0% { left:0; width:0; } 50% { left:20%; width:60%; } 100% { left:100%; width:0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::after { animation:none !important; transition:none !important; } .carte.charge::after { width:100%; } }
+</style>
+</head>
+<body>
+<canvas id="ciel"></canvas>
+<nav class="dock" id="dock"></nav>
+<div id="choix"></div>
+<main></main>
+
+<section class="panneau" id="contact">
+  <button class="fermer" title="Fermer">✕</button>
+  <h1 class="titre">Parlons ensemble</h1>
+  <div class="frappe" data-phrases="Une idée à partager ?|Un problème à signaler ?|Un projet à construire ensemble ?|Votre message est le bienvenu."></div>
+  <div class="profil">
+    <img class="photo" src="928265051_122167907864995792_3080677479445812561_n.jpg" alt="Photo de Fandresena">
+    <div>
+      <h2>Fandresena</h2>
+      <p>Bonjour et bienvenue ! Je suis le créateur de Multi Navigateur.</p>
+      <p>Les données, les réseaux, les systèmes et la cybersécurité sont au cœur de mon univers.</p>
+      <p>J'ai voulu une application simple, pour que chacun puisse gérer ses comptes sans perdre de temps.</p>
+      <p>Chaque avis compte : il m'aide à rendre le navigateur meilleur.</p>
+    </div>
+  </div>
+  <div class="deux" id="liens"></div>
+  <div class="deux">
+    <div class="bloc"><h3>💡 Proposer une idée</h3><p>Dites-moi quelle fonction vous manque. Les meilleures idées viennent souvent des utilisateurs.</p></div>
+    <div class="bloc"><h3>🛠️ Signaler un problème</h3><p>Décrivez ce que vous faisiez et ce qui s'est affiché. Une capture d'écran aide beaucoup.</p></div>
+    <div class="bloc"><h3>🤝 Collaborer</h3><p>Vous développez, dessinez ou testez ? Écrivez-moi pour avancer ensemble.</p></div>
+    <div class="bloc"><h3>📍 Antananarivo, Madagascar</h3><p>Une application imaginée ici, pour être utile partout.</p></div>
+  </div>
+</section>
+
+<section class="panneau" id="apropos">
+  <button class="fermer" title="Fermer">✕</button>
+  <h1 class="titre">Plusieurs comptes.<br>Une seule fenêtre.</h1>
+  <div class="frappe" data-phrases="Travail et vie privée côte à côte.|Vos boutiques sur un seul écran.|Fini les déconnexions à répétition."></div>
+  <div class="chiffres">
+    <div class="bloc"><b data-compte="9">9</b>comptes à la fois au maximum</div>
+    <div class="bloc"><b data-compte="4">4</b>thèmes de couleurs</div>
+    <div class="bloc"><b data-compte="1">1</b>seule fenêtre</div>
+  </div>
+  <div class="onglets" id="onglets"></div>
+  <div id="contenu"></div>
+</section>
+<div id="avis"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const zone = $('main'), dock = $('#dock'), choixBoite = $('#choix');
+let cartes = [], choisi = 0, avant = '', minuterie;
+
+function element(balise, parent, texte, classe) {
+  const e = document.createElement(balise);
+  if (texte !== undefined) e.textContent = texte;
+  if (classe) e.className = classe;
+  parent.appendChild(e);
+  return e;
+}
+function annoncer(texte) {
+  const a = $('#avis');
+  a.textContent = texte;
+  a.classList.add('ouvert');
+  clearTimeout(minuterie);
+  minuterie = setTimeout(() => a.classList.remove('ouvert'), 2200);
+}
+// Logo officiel chargé depuis le site lui-même, avec une lettre si hors ligne
+function logo(parent, url, lettre) {
+  const img = element('img', parent);
+  img.alt = '';
+  img.onerror = () => img.replaceWith(document.createTextNode(lettre));
+  img.src = url;
+}
+
+/* Pages internes */
+function panneau(id) {
+  document.querySelectorAll('.panneau').forEach((p) => p.classList.toggle('ouvert', p.id === id));
+  choixBoite.classList.remove('ouvert');
+  nav.panneau(!!id);
+  document.body.classList.toggle('page', !!id);
+  if (id) $('#' + id).scrollTop = 0;
+  if (id === 'apropos' && !calme) document.querySelectorAll('[data-compte]').forEach((e) => {
+    let n = 0;
+    const fin = Number(e.dataset.compte);
+    e.textContent = 0;
+    const t = setInterval(() => { e.textContent = ++n; if (n >= fin) clearInterval(t); }, 90);
+  });
+}
+document.querySelectorAll('.fermer').forEach((b) => b.onclick = () => panneau());
+addEventListener('keydown', (e) => { if (e.key === 'Escape') panneau(); });
+
+/* Barre de gauche */
+function outil(icone, titre, action) {
+  const b = element('button', dock, icone);
+  b.title = titre;
+  b.onclick = action;
+  return b;
+}
+function aller(adresse) { panneau(); nav.aller(choisi, adresse); }
+
+const marque = element('img', dock, undefined, 'marque');
+marque.src = 'icon.png';
+marque.alt = 'Multi Navigateur';
+
+const boutonNombre = outil('▦', 'Nombre de comptes', () => {
+  if (document.querySelector('.panneau.ouvert')) panneau();
+  choixBoite.classList.toggle('ouvert');
+  nav.panneau(choixBoite.classList.contains('ouvert'));
+});
+element('hr', dock);
+[['Google','https://www.google.com'], ['Facebook','https://www.facebook.com'], ['WhatsApp','https://web.whatsapp.com'], ['Instagram','https://www.instagram.com'], ['YouTube','https://www.youtube.com']].forEach(([nom, url]) => {
+  const b = outil('', nom + ' dans le compte sélectionné', () => aller(url));
+  logo(b, nom === 'Instagram' ? 'https://www.google.com/s2/favicons?domain=instagram.com&sz=64' : url + '/favicon.ico', nom[0]);
+});
+element('hr', dock);
+outil('✉', 'Contact', () => panneau('contact')).classList.add('pousse');
+outil('ℹ', 'À propos', () => panneau('apropos'));
+const themes = ['violet', 'ocean', 'soleil', 'clair'];
+function theme(t) { document.body.dataset.theme = t; try { localStorage.setItem('theme', t); } catch {} }
+outil('◐', 'Changer de thème', () => {
+  const t = themes[(themes.indexOf(document.body.dataset.theme) + 1) % themes.length];
+  theme(t);
+  annoncer('Thème : ' + t);
+});
+try { theme(localStorage.getItem('theme') || 'violet'); } catch { theme('violet'); }
+
+const choix = Array.from({ length: 9 }, (_, i) => {
+  const b = element('button', choixBoite, i + 1);
+  b.onclick = () => { choixBoite.classList.remove('ouvert'); nav.panneau(false); nav.nombre(i + 1); };
+  return b;
+});
+
+/* Contact */
+[
+  ['https://www.facebook.com/favicon.ico', 'f', 'Fandresena', 'Facebook', () => aller('https://www.facebook.com/Fandresena.Hikuma')],
+  ['https://web.whatsapp.com/favicon.ico', 'W', '038 37 344 59', 'WhatsApp', () => aller('https://wa.me/261383734459')],
+  ['https://mail.google.com/favicon.ico', '✉', 'fandresenamisaina@gmail.com', 'Cliquer pour copier', () => navigator.clipboard.writeText('fandresenamisaina@gmail.com').then(() => annoncer('Adresse e-mail copiée ✓'))]
+].forEach(([url, lettre, titre, sous, action]) => {
+  const b = element('button', $('#liens'), undefined, 'bloc lien');
+  logo(element('span', b, undefined, 'icone'), url, lettre);
+  const t = element('span', b);
+  element('strong', t, titre);
+  element('small', t, sous);
+  b.onclick = action;
+});
+
+/* À propos */
+const onglets = {
+  'Le problème': [['Jongler entre les comptes', 'Se déconnecter, se reconnecter, ouvrir une autre fenêtre : le temps passe vite.'], ['Le mauvais compte', 'Il est facile de publier ou de répondre depuis le mauvais profil.'], ['Un écran encombré', 'Les fenêtres se cachent les unes les autres et l\'on perd le fil.']],
+  'L\'idée': [['Diviser l\'écran', 'Voir tous ses comptes d\'un seul coup d\'œil, chacun dans sa zone.'], ['Rester simple', 'Choisir un nombre, se connecter, et c\'est prêt.']],
+  'La solution': [['Sessions séparées', 'Chaque compte garde ses propres cookies sur l\'ordinateur.'], ['De 1 à 9 zones', 'La grille s\'adapte automatiquement.'], ['Mode Focus', 'Un seul compte en grand quand il faut se concentrer.'], ['Noms personnalisés', 'Travail, Boutique, Famille : chacun se repère vite.']],
+  'Pour qui ?': [['Vendeurs en ligne', 'Suivre plusieurs boutiques et leurs messages.'], ['Gestionnaires de pages', 'Animer différentes communautés.'], ['Étudiants et salariés', 'Séparer les études, le travail et la vie privée.']],
+  'La suite': [['Onglets', 'Plusieurs pages dans chaque compte. Idée à développer.'], ['Mot de passe', 'Protéger l\'ouverture de l\'application. Idée à développer.'], ['Mises à jour', 'Recevoir les nouveautés automatiquement. Idée à développer.']],
+  'Questions': [['Mes comptes restent-ils connectés ?', 'Oui, les sessions sont conservées. Sur un ordinateur partagé, pensez à vous déconnecter.'], ['Tous les sites fonctionnent-ils ?', 'Non. Certains services, comme Google, peuvent refuser la connexion.'], ['Puis-je créer autant de comptes que je veux ?', 'Respectez les règles de chaque site sur le nombre de comptes autorisés.'], ['Avec quoi est-ce construit ?', 'Electron, JavaScript, HTML et CSS, sans bibliothèque d\'interface.']]
+};
+function montrer(nom) {
+  document.querySelectorAll('#onglets button').forEach((b) => b.classList.toggle('actif', b.textContent === nom));
+  const c = $('#contenu');
+  c.innerHTML = '';
+  const grille = element('div', c, undefined, 'deux');
+  onglets[nom].forEach(([titre, texte], i) => {
+    const bloc = element(nom === 'Questions' ? 'details' : 'div', grille, undefined, 'bloc');
+    bloc.style.animationDelay = i * 90 + 'ms';
+    element(nom === 'Questions' ? 'summary' : 'h3', bloc, titre);
+    element('p', bloc, texte);
+  });
+}
+Object.keys(onglets).forEach((nom) => element('button', $('#onglets'), nom).onclick = () => montrer(nom));
+montrer('Le problème');
+
+/* Texte qui s'écrit */
+document.querySelectorAll('.frappe').forEach((e) => {
+  const phrases = e.dataset.phrases.split('|');
+  if (calme) { e.textContent = phrases[0]; return; }
+  let p = 0, n = 0, sens = 1;
+  (function taper() {
+    n += sens;
+    e.textContent = phrases[p].slice(0, n);
+    let delai = sens > 0 ? 55 : 25;
+    if (n >= phrases[p].length) { sens = -1; delai = 1800; }
+    else if (n <= 0) { sens = 1; p = (p + 1) % phrases.length; }
+    setTimeout(taper, delai);
+  })();
+});
+
+/* Photo en relief */
+const photo = $('.photo');
+photo.onmousemove = (e) => {
+  if (calme) return;
+  const r = photo.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+  photo.style.transform = `perspective(600px) rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
+};
+photo.onmouseleave = () => photo.style.transform = '';
+
+/* Fond de particules */
+const ciel = $('#ciel'), ctx = ciel.getContext('2d');
+const points = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) / 2500, vy: (Math.random() - .5) / 2500 }));
+let souris = { x: -999, y: -999 };
+addEventListener('mousemove', (e) => souris = { x: e.clientX, y: e.clientY });
+function dessiner() {
+  if (ciel.width !== innerWidth || ciel.height !== innerHeight) { ciel.width = innerWidth; ciel.height = innerHeight; }
+  ctx.clearRect(0, 0, ciel.width, ciel.height);
+  ctx.fillStyle = ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--b');
+  for (const p of points) {
+    if (!calme) { p.x = (p.x + p.vx + 1) % 1; p.y = (p.y + p.vy + 1) % 1; }
+    const x = p.x * ciel.width, y = p.y * ciel.height;
+    ctx.globalAlpha = .5;
+    ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
+    if (Math.hypot(x - souris.x, y - souris.y) < 170) { ctx.globalAlpha = .3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(souris.x, souris.y); ctx.stroke(); }
+  }
+  if (!calme) requestAnimationFrame(dessiner);
+}
+dessiner();
+
+/* Comptes */
+function lire(i) { try { return localStorage.getItem('nom' + i) || 'Compte'; } catch { return 'Compte'; } }
+function garder(i, n) { try { localStorage.setItem('nom' + i, n); } catch {} }
+function choisir(i) { choisi = i; cartes.forEach((c, n) => c.classList.toggle('choisi', n === i)); }
+
+function creerCarte(i) {
+  const d = element('div', zone, undefined, 'carte');
+  d.innerHTML = `<form><b>${i + 1}</b><span class="nom" contenteditable="true" spellcheck="false" title="Cliquer pour renommer"></span><button type="button" data-a="accueil" title="Accueil">⌂</button><button type="button" data-a="retour" title="Retour">←</button><button type="button" data-a="avant" title="Suivant">→</button><button type="button" data-a="recharger" title="Recharger">⟳</button><input placeholder="Adresse ou recherche" spellcheck="false"></form>`;
+  const champ = d.querySelector('input'), nom = d.querySelector('.nom');
+  nom.textContent = lire(i);
+  nom.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); nom.blur(); } };
+  nom.onblur = () => { nom.textContent = nom.textContent.trim() || 'Compte'; garder(i, nom.textContent); };
+  champ.onfocus = () => champ.select();
+  d.onfocusin = d.onmousedown = () => { choisir(i); nav.choisir(i); };
+  d.querySelector('form').onsubmit = (e) => { e.preventDefault(); nav.aller(i, champ.value); champ.blur(); };
+  d.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => {
+    if (b.dataset.a === 'accueil') nav.aller(i, 'google.com');
+    else nav.action(i, b.dataset.a);
+  });
+  return d;
+}
+
+nav.surCases(({ cases, choisi: actif, focus }) => {
+  choix.forEach((b, i) => b.classList.toggle('actif', i + 1 === cases.length));
+  while (cartes.length < cases.length) cartes.push(creerCarte(cartes.length));
+  while (cartes.length > cases.length) cartes.pop().remove();
+  const etat = cases.length + '-' + focus;
+  cases.forEach((c, i) => {
+    const d = cartes[i];
+    d.style.cssText = `left:${c.x}px; top:${c.y}px; width:${c.w}px; height:${c.h}px; display:${c.visible ? 'block' : 'none'}`;
+    const champ = d.querySelector('input');
+    if (document.activeElement !== champ) champ.value = c.url;
+    if (etat !== avant) { d.classList.remove('entree'); void d.offsetWidth; d.classList.add('entree'); }
+  });
+  avant = etat;
+  choisir(actif);
+});
+nav.surChoisi(choisir);
+nav.surAdresse((i, u) => {
+  const champ = cartes[i]?.querySelector('input');
+  if (champ && document.activeElement !== champ) champ.value = u;
+});
+nav.surCharge((i, oui) => cartes[i]?.classList.toggle('charge', oui));
+nav.surSurvol((i) => cartes.forEach((c, n) => c.classList.toggle('survol', n === i)));
+</script>
+<script src="pages.js"></script></body>
+</html>

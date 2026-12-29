@@ -1,0 +1,8 @@
+
+node_modules/
+dist/
+envoi.txt
+installer.js
+*.bak
+*.avant-partage
+preview.webp)

@@ -1,0 +1,41 @@
+{
+  "name": "multi-navigateur",
+  "version": "1.0.0",
+  "description": "Navigateur multi-comptes",
+  "author": "Moi",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "win": {
+      "icon": "icon.png",
+      "target": "nsis"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "fandresenamisaina",
+      "repo": "multinav"
+    },
+    "files": [
+      "*.js",
+      "*.html",
+      "icon.png",
+      "photo.jpg",
+      "package.json",
+      "!installer.js"
+    ],
+    "nsis": {
+      "artifactName": "multi-navigateur-Setup-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "electron-updater": "^6.8.11"
+  }
+}

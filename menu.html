@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin:0; height:100vh; overflow:hidden; background:transparent; font:13px "Segoe UI", system-ui, sans-serif; user-select:none; }
+  button { border:0; cursor:pointer; font:inherit; color:white; }
+  button:focus-visible { outline:2px solid white; outline-offset:-3px; }
+  #rond { position:fixed; right:6px; bottom:6px; width:52px; height:52px; border-radius:50%; font-size:24px; background:linear-gradient(135deg,#7c5cff,#00d4ff); box-shadow:0 2px 6px #0008; transition:transform .25s; }
+  #rond:hover { transform:scale(1.08); }
+  .ouvert #rond { transform:rotate(45deg); }
+  #liste { position:fixed; right:6px; bottom:68px; width:228px; box-sizing:border-box; padding:6px; border-radius:16px; border:1px solid #ffffff30; background:linear-gradient(135deg,#2a2350ee,#10202eee); display:none; }
+  .ouvert #liste { display:block; animation:monte .25s ease both; }
+  @keyframes monte { from { opacity:0; transform:translateY(10px); } }
+  #liste button { display:block; width:100%; padding:11px 12px; border-radius:11px; background:transparent; text-align:left; transition:background .2s, padding .2s; }
+  #liste button:hover { background:#ffffff1f; padding-left:17px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+<link rel="stylesheet" href="node_modules/@fortawesome/fontawesome-free/css/all.min.css">
+</head>
+<body>
+<div id="liste">
+  <button data-a="focus"><i class="fa-solid fa-expand fa-fw"></i> Mode Focus (oui / non)</button>
+  <button data-a="toutRecharger"><i class="fa-solid fa-rotate fa-fw"></i> Actualiser tous les comptes</button>
+  <button data-a="confettis"><i class="fa-solid fa-wand-magic-sparkles fa-fw"></i> Surprise confettis</button>
+  <button data-a="partage"><i class="fa-solid fa-users fa-fw"></i> Compte partagé (oui / non)</button>
+</div>
+<button id="rond" title="Menu">+</button>
+<script>
+let ouvert = false;
+function basculer(etat) {
+  ouvert = etat;
+  document.body.classList.toggle('ouvert', ouvert);
+  nav.menu(ouvert);
+}
+document.getElementById('rond').onclick = () => basculer(!ouvert);
+document.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { basculer(false); nav[b.dataset.a](); });
+window.addEventListener('blur', () => { if (ouvert) basculer(false); });
+</script>
+</body>
+</html>
