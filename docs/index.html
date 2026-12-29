@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi Navigateur pour Windows</title>
+<meta name="description" content="Plusieurs comptes côte à côte dans une seule fenêtre Windows.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--fond:#f3f5ff;--carte:#fff;--texte:#171a3d;--doux:#545879;--v:#565ae8;--c:#17c3ff}
+@media(prefers-color-scheme:dark){:root{--fond:#10122b;--carte:#1b1e42;--texte:#eef0ff;--doux:#b3b7dd;--v:#7d80ff}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fond);color:var(--texte);font:400 17px/1.6 Figtree,sans-serif}
+main,header,footer{max-width:960px;margin:auto;padding:24px 20px}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.1}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:20px 0}
+h2{font-size:2rem;margin:56px 0 18px}
+p{color:var(--doux);max-width:60ch}
+header{display:flex;align-items:center;gap:10px;font-weight:600}
+header img{width:40px;border-radius:50%}
+.btn{display:inline-flex;gap:10px;align-items:center;background:var(--v);color:#fff;padding:16px 28px;border-radius:14px;font-weight:600;text-decoration:none;margin:22px 0 8px}
+.btn:hover{filter:brightness(1.12)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.demo{background:#171a3d;padding:12px;border-radius:18px;margin-top:32px}
+.choix{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.choix button{width:36px;height:36px;border:0;border-radius:9px;background:#ffffff1c;color:#fff;cursor:pointer}
+.choix button[aria-pressed=true]{background:var(--c);color:#08203a}
+#zones{display:grid;gap:8px;height:320px}
+#zones div{display:grid;place-content:center;text-align:center;background:linear-gradient(150deg,#565ae8,#17a9e8);color:#fff;border-radius:10px;font-size:14px}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+ul i{color:var(--v);width:28px}
+ol{padding-left:22px}
+li{margin-bottom:10px}
+details{background:var(--carte);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+footer{color:var(--doux);margin-top:40px}
+footer a{color:var(--v)}
+</style>
+</head>
+<body>
+<header><img src="icon.png" alt="">Multi Navigateur</header>
+<main>
+  <h1>Plusieurs comptes. Une seule fenêtre.</h1>
+  <p>Gardez vos comptes ouverts côte à côte, chacun avec sa propre connexion, sans vous déconnecter pour passer de l’un à l’autre.</p>
+  <a class="btn telecharger" href="https://github.com/fandresenamisaina/multinav/releases/download/v1.0.0/multi-navigateur-Setup-1.0.0.exe"><i class="fa-brands fa-windows"></i>Télécharger pour Windows</a>
+  <p><small id="version">Version 1.0.0, environ 121 Mo, gratuit</small></p>
+
+  <div class="demo" aria-label="Démonstration du nombre de comptes">
+    <div class="choix"></div>
+    <div id="zones"></div>
+  </div>
+
+  <h2>Ce que fait l’application</h2>
+  <ul>
+    <li><i class="fa-solid fa-table-cells-large"></i>De 1 à 9 comptes aux sessions séparées</li>
+    <li><i class="fa-solid fa-users"></i>Compte partagé activable depuis le menu</li>
+    <li><i class="fa-solid fa-expand"></i>Mode Focus sur un seul compte</li>
+    <li><i class="fa-solid fa-volume-xmark"></i>Son et zoom par clic droit</li>
+    <li><i class="fa-solid fa-moon"></i>Mise en veille d’un compte</li>
+    <li><i class="fa-solid fa-right-from-bracket"></i>Déconnexion d’un seul compte</li>
+  </ul>
+
+  <h2>Installation</h2>
+  <ol>
+    <li>Cliquez sur <strong>Télécharger pour Windows</strong>.</li>
+    <li>Ouvrez le fichier Setup dans vos Téléchargements.</li>
+    <li>Si Windows affiche un avertissement, cliquez sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>. L’application n’est pas encore signée.</li>
+    <li>Ouvrez Multi Navigateur et connectez vos comptes.</li>
+  </ol>
+
+  <h2>Questions fréquentes</h2>
+  <details><summary>Où sont gardées mes connexions ?</summary><p>Les sessions sont enregistrées sur votre ordinateur. Sur un PC partagé, déconnectez vos comptes après usage.</p></details>
+  <details><summary>Tous les sites fonctionnent-ils ?</summary><p>Non, certains services peuvent refuser les applications qui ne sont pas un navigateur classique.</p></details>
+  <details><summary>Comment est-elle construite ?</summary><p>Avec Electron, en HTML, CSS et JavaScript.</p></details>
+</main>
+<footer>Créé par Fandresena à Antananarivo, Madagascar.
+  <a href="https://github.com/fandresenamisaina/multinav"><i class="fa-brands fa-github"></i> Code source</a></footer>
+<script>
+const zones = document.getElementById('zones');
+function montrer(n) {
+  zones.style.gridTemplateColumns = `repeat(${n === 4 ? 2 : Math.min(n, 3)},1fr)`;
+  zones.innerHTML = Array.from({length: n}, (_, i) =>
+    `<div><i class="fa-solid fa-user"></i>Compte ${i + 1}</div>`).join('');
+  document.querySelectorAll('.choix button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === n));
+}
+for (let i = 1; i <= 9; i++) {
+  const b = document.createElement('button');
+  b.textContent = i;
+  b.onclick = () => montrer(i);
+  document.querySelector('.choix').append(b);
+}
+montrer(2);
+
+// Le bouton suit automatiquement la dernière version publiée
+fetch('https://api.github.com/repos/fandresenamisaina/multinav/releases/latest')
+  .then(r => r.json())
+  .then(v => {
+    const f = v.assets.find(a => a.name.endsWith('.exe'));
+    if (!f) return;
+    document.querySelector('.telecharger').href = f.browser_download_url;
+    document.getElementById('version').textContent =
+      `Version ${v.tag_name.replace('v', '')}, environ ${Math.round(f.size / 1e6)} Mo, gratuit`;
+  }).catch(() => {});
+</script>
+</body>
+</html>
