@@ -32,6 +32,7 @@ app.on('web-contents-created', (_e, wc) => {
       { label: 'Zoom -', click: () => zoom(-0.1) },
       { label: 'Zoom normal', click: () => wc.setZoomFactor(1) },
       { type: 'separator' },
+      { label: 'Extensions', submenu: require('./extensions').menu(wc) },
       { label: endormi ? 'Réveiller' : 'Mettre en veille', click: () => {
         if (endormi) { wc.loadURL(endormi); endormi = null; }
         else { endormi = wc.getURL(); wc.loadURL('about:blank'); }
@@ -49,3 +50,4 @@ app.on('web-contents-created', (_e, wc) => {
     ]).popup();
   });
 });
+require('./extensions');
